@@ -5,6 +5,9 @@ public struct Engine {
     /// Mark keys undone in this word. They stay plain letters until the word ends.
     private var spent: Set<Character> = []
     private var shown = ""
+    /// The word that Space ended, and the spaces typed since. Backspace over the last of them
+    /// makes it the current word again.
+    private var kept: (letters: [Letter], tone: Tone?, spent: Set<Character>, shown: String, spaces: Int)?
     private let allowsZFWJ: Bool
 
     /// `allowsZFWJ` accepts z, f, w and j as initial consonants, so words such as zô and jì take marks.
@@ -27,13 +30,24 @@ public struct Engine {
 
     /// Returns nil when Backspace should reach the app unchanged.
     public mutating func backspace() -> Edit? {
-        guard !letters.isEmpty else { return nil }
+        guard !letters.isEmpty else {
+            // This Backspace deletes a space after the kept word.
+            if let word = kept {
+                if word.spaces > 1 {
+                    kept?.spaces -= 1
+                } else {
+                    (letters, tone, spent, shown) = (word.letters, word.tone, word.spent, word.shown)
+                    kept = nil
+                }
+            }
+            return nil
+        }
         // Deleting the vowel that carries the tone deletes the tone with it.
         if parse(letters).toneIndex == letters.count - 1 { tone = nil }
         // Deleting the plain letter that an accidental repeat left behind makes that key a mark key again.
         spent.remove(letters.removeLast().base)
         guard !letters.isEmpty else {
-            reset()
+            endWord()
             return nil
         }
         let old = shown
@@ -41,9 +55,24 @@ public struct Engine {
         return shown == String(old.dropLast()) ? nil : Edit(from: old, to: shown)
     }
 
-    /// The word has ended.
+    /// Space ends the word but keeps it, for a Backspace that comes back over the space.
+    public mutating func space() {
+        if letters.isEmpty {
+            kept?.spaces += 1
+        } else {
+            kept = (letters, tone, spent, shown, 1)
+            endWord()
+        }
+    }
+
+    /// The word has ended, and the kept word is forgotten with it.
     public mutating func reset() {
         self = Engine(allowsZFWJ: allowsZFWJ)
+    }
+
+    /// Clears the word being typed and leaves the kept one alone.
+    private mutating func endWord() {
+        (letters, tone, spent, shown) = ([], nil, [], "")
     }
 
     private func parse(_ letters: [Letter]) -> Shape {

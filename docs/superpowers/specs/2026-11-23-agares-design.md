@@ -15,6 +15,7 @@ This spec describes v1 as designed on 2026-11-23. Later decisions changed parts 
 | Distribution | Releases for other Macs, signed with the same certificate as local builds | section 7.1 of this document |
 | Spotlight | On macOS 27 the search bar is a panel of the Siri AI app, and the check accepts it too | section 5 of this document, 2026-11-27 |
 | Per-app mode | An option remembers Vietnamese or English for each app and brings it back when the app comes to the front | `2026-11-28-per-app-mode-design.md` |
+| Word tracking | The word that Space ended is kept, and Backspace over the spaces after it makes it the current word again | `2026-11-29-resume-word-design.md` |
 
 ## 1. Summary
 
@@ -41,7 +42,7 @@ One process, a menu bar app (`LSUIElement`) that shows a Dock icon only while it
 
 ### 3.1 Engine
 
-Pure logic with no OS imports. It tracks only the word under the cursor.
+Pure logic with no OS imports. It tracks only the word under the cursor and, since 2026-11-29, the word that Space has just ended (resume spec).
 
 ```swift
 struct Edit: Equatable {
@@ -173,7 +174,7 @@ The check runs when a mark key is pressed. Nothing already typed is ever restore
 - Letters a–z and A–Z extend the word.
 - Backspace removes the last letter. Because the tone position is recomputed, this can itself produce an `Edit` (hoàn becomes hòa). Deleting the vowel that carries the tone deletes the tone with it (việ becomes vi).
 - Everything else ends the word: space, digits, punctuation, Enter, Tab, Escape, arrow keys, any key with Cmd, Ctrl or Option, a mouse click, an app switch, turning Vietnamese off.
-- A finished word is never re-entered. Moving the cursor back into an old word and typing there starts a new word.
+- A finished word is not re-entered, with one exception added on 2026-11-29: the word that Space ended is kept, and Backspace over the spaces typed after it makes it the current word again (resume spec). Moving the cursor back into an old word and typing there still starts a new word.
 
 ### 4.7 Examples
 
@@ -334,7 +335,7 @@ Downloaded copies still meet the Gatekeeper warning on first launch, as Goetia's
 - A settings window and a configurable hotkey (both added on 2026-11-25; see the control-panel spec)
 - Auto-update. An update check (quiet once a day, and on demand) and releases for other Macs were added on 2026-11-25 (control-panel spec, section 7; section 7.1 here)
 - OpenKey's Chromium Shift+Left variant
-- Editing inside a finished word
+- Editing inside a finished word, other than picking up the word that Space has just ended (added on 2026-11-29; see the resume spec)
 
 ## 10. Risks
 

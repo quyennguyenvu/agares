@@ -25,6 +25,7 @@ EXPECTED = {
             "Sources/Agares/StatusMenu.swift",
             "Sources/Agares/Typist.swift",
             "Sources/Agares/main.swift",
+            "Sources/AgaresEngine/Engine.swift",
             "Resources/Info.plist",
         )),
         ("2026-11-25-control-panel.md", (

@@ -24,7 +24,7 @@ Vietnamese Telex typing for macOS, in any app, with **no underlined composing te
 
 **You always know which mode you are in.** `V` or `E` in the menu bar, an optional tick or pop sound on every switch, and a seal in the panel that glows while Vietnamese is on.
 
-**Small and local.** About 1,900 lines of Swift with no third-party code. The only network request Agares ever makes asks GitHub for the latest release number, at most once a day and when you choose Check for Updates. Nothing about you or your typing is sent.
+**Small and local.** About 2,000 lines of Swift with no third-party code. The only network request Agares ever makes asks GitHub for the latest release number, at most once a day and when you choose Check for Updates. Nothing about you or your typing is sent.
 
 In the Ars Goetia, Agares is the duke who "teaches all languages or tongues".
 
@@ -106,7 +106,7 @@ Tone and mark keys can come anywhere after the letter they belong to: `laays`, `
 - **Words that start with z, w, j or f**, such as `zô`, `jì` or `fải`, need **Allow z, w, j, f as consonants** ticked in the panel. It is off by default, because English words starting with those letters would then pick up marks too.
 - **Auto-type and text expanders** are left alone. Keys typed by another app, such as a password manager's auto-type, pass through unconverted whichever mode you are in, and they cannot trigger the hotkey. An on-screen keyboard types the same way, so if you use one, untick **Leave text typed by other apps alone** in the panel.
 - **Password fields** are never touched; macOS keeps keystrokes there away from every app.
-- **Going back into a finished word** and typing a mark key starts a new word, so the mark does not reach the old letters.
+- **Going back into a finished word** and typing a mark key starts a new word, so the mark does not reach the old letters. The one exception is the word you have just typed: press Backspace over the space after it and it takes marks again, so `tieeng`, Space, Backspace, `s` gives `tiếng`.
 - **A keyboard layout other than ABC or U.S.** is not supported.
 
 ### If something looks off

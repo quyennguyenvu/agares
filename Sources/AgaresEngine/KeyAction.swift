@@ -22,9 +22,13 @@ extension Engine {
         if let letter {
             return type(letter).map(KeyAction.edit) ?? .pass
         }
-        reset()
         // Space is typed constantly and cannot open or close Spotlight. Any other key might
         // (Return, Escape, a function key).
-        return keyCode == 49 ? .pass : .passMaybeSpotlight
+        if keyCode == 49 {
+            space()
+            return .pass
+        }
+        reset()
+        return .passMaybeSpotlight
     }
 }
