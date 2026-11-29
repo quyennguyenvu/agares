@@ -59,6 +59,10 @@ jobs:
           security list-keychain -d user -s "$keychain"
           rm "$RUNNER_TEMP/signing.p12"
 
+      # scripts/bundle.sh lays out the DMG window with it
+      - name: Install create-dmg
+        run: brew install create-dmg
+
       - name: Build, sign and package
         env:
           SWIFT_BUILD_FLAGS: --arch arm64 --arch x86_64

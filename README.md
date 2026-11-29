@@ -127,7 +127,7 @@ It never holds a key, a letter or a word you typed. It does name apps: the last 
 
 ## Developing
 
-You need macOS 13 or newer and a Swift 6 toolchain (the Command Line Tools are enough, no Xcode).
+You need macOS 13 or newer and a Swift 6 toolchain (the Command Line Tools are enough, no Xcode). Building the disk image also needs `create-dmg` (`brew install create-dmg`).
 
 ```sh
 bash scripts/test.sh             # run the tests

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds build/Agares.app and signs it.
 #   bundle.sh install   also copies it to /Applications and launches it
-#   bundle.sh dmg       also writes build/Agares-<version>.dmg
+#   bundle.sh dmg       also writes build/Agares-<version>.dmg (needs create-dmg)
 # The release workflow sets SWIFT_BUILD_FLAGS for a universal binary.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,19 +41,20 @@ case "${1:-}" in
   dmg)
     VERSION=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
     STAGE=build/dmg
-    rm -rf "$STAGE"
+    DMG="build/Agares-$VERSION.dmg"
+    rm -rf "$STAGE" "$DMG"
     mkdir -p "$STAGE"
     cp -R "$APP" "$STAGE/"
-    # The shortcut the user drags the app onto.
-    ln -s /Applications "$STAGE/Applications"
-    # The mounted disk's own icon. Its "has custom icon" flag is lost unless set on the mounted
-    # volume, so the image is built writable and compressed afterwards.
-    cp "$APP/Contents/Resources/AppIcon.icns" "$STAGE/.VolumeIcon.icns"
-    hdiutil create -volname Agares -srcfolder "$STAGE" -ov -format UDRW build/rw.dmg
-    hdiutil attach build/rw.dmg -nobrowse -mountpoint build/mnt
-    SetFile -a C build/mnt
-    hdiutil detach build/mnt
-    hdiutil convert build/rw.dmg -format UDZO -ov -o "build/Agares-$VERSION.dmg"
-    rm build/rw.dmg
+    # One TIFF holding both sizes, so the arrow is sharp on Retina screens too.
+    BG=build/dmg-background
+    sips -s format png -z 380 540 Resources/dmg-background.svg --out "$BG.png" >/dev/null
+    sips -s format png -z 760 1080 Resources/dmg-background.svg --out "$BG@2x.png" >/dev/null
+    tiffutil -cathidpicheck "$BG.png" "$BG@2x.png" -out "$BG.tiff"
+    # Without a saved layout Finder sorts the icons by name, so the app and the Applications
+    # shortcut it is dragged onto are placed explicitly.
+    create-dmg --volname Agares --volicon "$APP/Contents/Resources/AppIcon.icns" --background "$BG.tiff" \
+      --window-size 540 380 --icon-size 128 \
+      --icon Agares.app 140 190 --app-drop-link 400 190 \
+      "$DMG" "$STAGE"
     ;;
 esac
