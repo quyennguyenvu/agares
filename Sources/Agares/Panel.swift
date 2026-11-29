@@ -111,9 +111,16 @@ private struct PanelView: View {
         }
         // In the corner beside the seal: the footer's rows are full while Accessibility is missing.
         .overlay(alignment: .topTrailing) {
-            Button("Diagnostics ›", action: model.showDiagnostics)
-                .buttonStyle(.link)
-                .font(.system(size: 12))
+            Button(action: model.showDiagnostics) {
+                Image(systemName: "waveform.path.ecg")
+                    .font(.system(size: 14))
+                    .foregroundColor(Palette.text2)
+            }
+            .buttonStyle(.plain)
+            // First in the focus order, it showed a focus ring whenever the panel opened.
+            .focusable(false)
+            .help("Diagnostics")
+            .accessibilityLabel("Diagnostics")
         }
     }
 
