@@ -174,7 +174,9 @@ final class AppModel: ObservableObject {
     /// The quiet daily check. It only switches the update dot and the "available" lines on or off.
     private func checkForUpdatesIfDue() {
         let now = Date().timeIntervalSince1970
-        guard now >= defaults.double(forKey: "nextUpdateCheck") else { return }
+        let next = defaults.double(forKey: "nextUpdateCheck")
+        // More than a day ahead means it was booked while the clock was wrong.
+        guard now >= next || next > now + 86_400 else { return }
         // Booked a day ahead before the request goes out: a check that fails waits for the next day's.
         defaults.set(now + 86_400, forKey: "nextUpdateCheck")
         UpdateCheck.latest { [weak self] latest in self?.note(latest) }
