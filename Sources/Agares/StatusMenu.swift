@@ -31,15 +31,28 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let state = model.vietnameseOn ? "V" : "E"
         // The dot says a newer release is waiting.
         let title = model.availableVersion == nil ? state : state + " •"
-        // A fixed width: V is a point wider than E, and a width that follows the letter nudges the
+        // A fixed width, V's: V is a point wider than E, and a width that follows the letter nudges the
         // item and everything beside it in the menu bar on every switch.
-        let length = model.availableVersion == nil ? NSStatusItem.squareLength : NSStatusBar.system.thickness + 10
+        let length = model.availableVersion == nil ? plainWidth : updateWidth
         // This runs on every model change, so nothing is set that has not changed.
         if statusItem.length != length { statusItem.length = length }
         if statusItem.button?.title != title { statusItem.button?.title = title }
         let badge = !model.trusted ? Self.accessibilityBadge : model.secureInput ? Self.secureInputBadge : nil
         if warningBadge.isHidden != (badge == nil) { warningBadge.isHidden = badge == nil }
         if let badge, warningBadge.image !== badge { warningBadge.image = badge }
+    }
+
+    // The width a variable-length item would take, so the menu bar pads it like any other item;
+    // squareLength padded the letter twice over.
+    private lazy var plainWidth = fittedWidth("V")
+    private lazy var updateWidth = fittedWidth("V •")
+
+    private func fittedWidth(_ title: String) -> CGFloat {
+        guard let button = statusItem.button else { return NSStatusItem.squareLength }
+        let shown = button.title
+        button.title = title
+        defer { button.title = shown }
+        return ceil(button.fittingSize.width)
     }
 
     private static let accessibilityBadge = badgeImage("exclamationmark.triangle.fill", "Accessibility permission missing")
@@ -60,10 +73,10 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         badge.translatesAutoresizingMaskIntoConstraints = false
         if let button = statusItem.button {
             button.addSubview(badge)
-            // From the middle of the letter, which sits half a bar's height from the leading edge
-            // whatever the item's width: as far down as to the right, on the diagonal.
+            // From the middle of the letter, which sits half V's width from the leading edge whether
+            // or not the dot follows it: as far down as to the right, on the diagonal.
             NSLayoutConstraint.activate([
-                badge.centerXAnchor.constraint(equalTo: button.leadingAnchor, constant: NSStatusBar.system.thickness / 2 + 5.5),
+                badge.centerXAnchor.constraint(equalTo: button.leadingAnchor, constant: plainWidth / 2 + 5.5),
                 badge.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: 5.5),
             ])
         }
