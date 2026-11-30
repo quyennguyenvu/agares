@@ -17,6 +17,7 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+        statusItem.button?.imagePosition = .imageLeading
         NSApp.mainMenu = Self.mainMenu()
 
         // Called by the model at the moment the state changes, so the letter switches without waiting for anything.
@@ -28,32 +29,42 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func refreshTitle() {
-        let state = model.vietnameseOn ? "V" : "E"
+        let image = model.vietnameseOn ? Self.vImage : Self.eImage
         // The dot says a newer release is waiting.
-        let title = model.availableVersion == nil ? state : state + " •"
-        // A fixed width, V's: V is a point wider than E, and a width that follows the letter nudges the
-        // item and everything beside it in the menu bar on every switch.
-        let length = model.availableVersion == nil ? plainWidth : updateWidth
+        let title = model.availableVersion == nil ? "" : " •"
         // This runs on every model change, so nothing is set that has not changed.
-        if statusItem.length != length { statusItem.length = length }
+        if statusItem.button?.image !== image { statusItem.button?.image = image }
         if statusItem.button?.title != title { statusItem.button?.title = title }
+        // Wider by the dot, so the square stays where it is.
+        let length = Self.plainWidth + (title.isEmpty ? 0 : dotWidth)
+        if statusItem.length != length { statusItem.length = length }
         let badge = !model.trusted ? Self.accessibilityBadge : model.secureInput ? Self.secureInputBadge : nil
         if warningBadge.isHidden != (badge == nil) { warningBadge.isHidden = badge == nil }
         if let badge, warningBadge.image !== badge { warningBadge.image = badge }
     }
 
-    // The width a variable-length item would take, so the menu bar pads it like any other item;
-    // squareLength padded the letter twice over.
-    private lazy var plainWidth = fittedWidth("V")
-    private lazy var updateWidth = fittedWidth("V •")
-
-    private func fittedWidth(_ title: String) -> CGFloat {
-        guard let button = statusItem.button else { return NSStatusItem.squareLength }
-        let shown = button.title
-        button.title = title
-        defer { button.title = shown }
-        return ceil(button.fittingSize.width)
+    private static let eImage = squareImage("e.square", "English")
+    private static let vImage = squareImage("v.square", "Vietnamese")
+    // 16pt makes a 19pt square, as tall as the other apps' icons; the default 13pt looks small beside them.
+    private static func squareImage(_ symbol: String, _ description: String) -> NSImage? {
+        NSImage(systemSymbolName: symbol, accessibilityDescription: description)?.withSymbolConfiguration(.init(pointSize: 16, weight: .regular))
     }
+    // The badge's offset from the square's middle, just inside its lower right corner. Any lower and
+    // the bottom of the badge is cut off on a 22pt menu bar.
+    private static let badgeOffset = NSPoint(x: 7, y: 6)
+    // A fixed width with room for the badge: past the button's edge it shows on the focused display
+    // but is cut off on the others. 11 is the wider badge, the triangle.
+    private static let plainWidth = 2 * (badgeOffset.x + 11 / 2)
+
+    private lazy var dotWidth: CGFloat = {
+        guard let button = statusItem.button else { return 0 }
+        let shown = button.title
+        defer { button.title = shown }
+        button.title = ""
+        let bare = button.fittingSize.width
+        button.title = " •"
+        return ceil(button.fittingSize.width - bare)
+    }()
 
     private static let accessibilityBadge = badgeImage("exclamationmark.triangle.fill", "Accessibility permission missing")
     private static let secureInputBadge = badgeImage("lock.circle.fill", "Secure Input on")
@@ -65,19 +76,18 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return NSImage(systemSymbolName: symbol, accessibilityDescription: description)?.withSymbolConfiguration(size.applying(colors))
     }
 
-    /// A small yellow sign at the lower right of the letter while Accessibility is missing or Secure
-    /// Input is on. It is a view of its own laid over the button, so it takes no room and the letter
-    /// stays where it is: set as the button's image, it moved the letter.
+    /// A small yellow sign at the lower right of the square while Accessibility is missing or Secure
+    /// Input is on. A view of its own laid over the button, so it takes no room and the square stays
+    /// where it is.
     private lazy var warningBadge: NSImageView = {
         let badge = Badge()
         badge.translatesAutoresizingMaskIntoConstraints = false
         if let button = statusItem.button {
             button.addSubview(badge)
-            // From the middle of the letter, which sits half V's width from the leading edge whether
-            // or not the dot follows it: as far down as to the right, on the diagonal.
+            // The square sits centred in plainWidth whether or not the dot follows it.
             NSLayoutConstraint.activate([
-                badge.centerXAnchor.constraint(equalTo: button.leadingAnchor, constant: plainWidth / 2 + 5.5),
-                badge.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: 5.5),
+                badge.centerXAnchor.constraint(equalTo: button.leadingAnchor, constant: Self.plainWidth / 2 + Self.badgeOffset.x),
+                badge.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: Self.badgeOffset.y),
             ])
         }
         return badge
