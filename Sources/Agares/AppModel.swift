@@ -65,6 +65,8 @@ final class AppModel: ObservableObject {
 
     /// What the diagnostics page shows while it is open; nil while the settings show.
     @Published private(set) var diagnostics: Diagnostics.Page?
+    /// True for a moment after the diagnostics report is copied.
+    @Published private(set) var diagnosticsCopied = false
 
     /// Flipped once when the panel appears, to start the seal's breathing animation.
     @Published var breathing = false
@@ -153,6 +155,8 @@ final class AppModel: ObservableObject {
 
     /// Puts the diagnostics report on the clipboard.
     func copyDiagnostics() {
+        // Not .disabled on the button: that would grey out the green check.
+        guard !diagnosticsCopied else { return }
         func word(_ on: Bool) -> String { on ? "on" : "off" }
         let settings = [
             "Vietnamese \(word(vietnameseOn))", "hotkey \(hotkey.name)", "z, w, j, f \(word(allowsZFWJ))",
@@ -162,6 +166,10 @@ final class AppModel: ObservableObject {
         let report = Diagnostics.report(settings: settings, accessibility: AXIsProcessTrusted(), tap: tapState)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(report, forType: .string)
+        diagnosticsCopied = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            self?.diagnosticsCopied = false
+        }
     }
 
     /// A check the user asked for: always answered with an alert.

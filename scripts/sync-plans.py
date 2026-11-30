@@ -15,7 +15,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 apply = set(sys.argv[2:]) if sys.argv[1:2] == ["--apply"] else None
 # Meant to differ: Package.swift in the v1 plan's Task 1 is an earlier stage, and the rest are files
-# a later plan replaced, kept as the plan that printed them built them.
+# a later plan or change replaced, kept as the plan that printed them built them.
 EXPECTED = {
     f"{plan}::{path}#1"
     for plan, kept in (
@@ -37,6 +37,8 @@ EXPECTED = {
         )),
         ("2026-11-27-diagnostics.md", (
             "Sources/Agares/AppModel.swift",
+            "Sources/Agares/Diagnostics.swift",
+            "Sources/Agares/StatusMenu.swift",
         )),
     )
     for path in kept
