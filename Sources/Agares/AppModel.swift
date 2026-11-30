@@ -51,6 +51,11 @@ final class AppModel: ObservableObject {
         didSet { stateChanged() }
     }
 
+    /// Secure Input is on: macOS sends the key hook no keys, so neither converting nor the hotkey works.
+    @Published private(set) var secureInput = false {
+        didSet { stateChanged() }
+    }
+
     @Published private(set) var recording = false
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
     /// A release newer than the running app, once a check has found one.
@@ -122,6 +127,7 @@ final class AppModel: ObservableObject {
         checkPermission()
         keyTap.revive()
         Diagnostics.tick()
+        if secureInput != Diagnostics.secureInput { secureInput = Diagnostics.secureInput }
         refreshDiagnostics()
         checkForUpdatesIfDue()
     }

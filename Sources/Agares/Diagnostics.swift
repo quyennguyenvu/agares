@@ -1,6 +1,7 @@
 import AgaresEngine
 import AppKit
 import Carbon
+import IOKit
 import os
 
 /// The app's one diagnostic log, and what its report reads at the moment it is copied.
@@ -21,7 +22,8 @@ enum Diagnostics {
 
     /// The app most recently in front, other than Agares.
     private static var lastApp = "none"
-    private static var secureInput = false
+    /// As of the last tick.
+    private(set) static var secureInput = false
     private static var passed: Set<String> = []
 
     /// Called after each line is written, so an open diagnostics page can show it.
@@ -110,10 +112,21 @@ enum Diagnostics {
 
     private static func secureInputNow() -> String {
         guard IsSecureEventInputEnabled() else { return "off" }
-        // Not a documented key. Without it the report still says that Secure Input is on.
-        let session = CGSessionCopyCurrentDictionary() as? [String: Any]
-        guard let holder = session?["kCGSSessionSecureInputPID"] as? pid_t else { return "ON" }
+        guard let holder = secureInputHolder() else { return "ON" }
         return "ON (held by \(name(of: holder)))"
+    }
+
+    /// The process that turned Secure Input on, or nil when it is off or cannot be found.
+    static func secureInputHolder() -> pid_t? {
+        guard IsSecureEventInputEnabled() else { return nil }
+        // Not a documented key. The registry's copy, because CGSessionCopyCurrentDictionary's names
+        // the app in front instead.
+        let root = IORegistryGetRootEntry(kIOMainPortDefault)
+        defer { IOObjectRelease(root) }
+        let users = IORegistryEntryCreateCFProperty(root, "IOConsoleUsers" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? [[String: Any]]
+        let session = users?.first { $0["kCGSSessionUserIDKey"] as? uid_t == getuid() }
+        return session?["kCGSSessionSecureInputPID"] as? pid_t
     }
 
     private static func inputSource() -> String {

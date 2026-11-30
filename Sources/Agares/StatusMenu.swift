@@ -37,19 +37,26 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // This runs on every model change, so nothing is set that has not changed.
         if statusItem.length != length { statusItem.length = length }
         if statusItem.button?.title != title { statusItem.button?.title = title }
-        if warningBadge.isHidden != model.trusted { warningBadge.isHidden = model.trusted }
+        let badge = !model.trusted ? Self.accessibilityBadge : model.secureInput ? Self.secureInputBadge : nil
+        if warningBadge.isHidden != (badge == nil) { warningBadge.isHidden = badge == nil }
+        if let badge, warningBadge.image !== badge { warningBadge.image = badge }
     }
 
-    /// A small yellow sign at the lower right of the letter while Accessibility is missing. It is a
-    /// view of its own laid over the button, so it takes no room and the letter stays where it is:
-    /// set as the button's image, it moved the letter.
-    private lazy var warningBadge: NSView = {
+    private static let accessibilityBadge = badgeImage("exclamationmark.triangle.fill", "Accessibility permission missing")
+    private static let secureInputBadge = badgeImage("lock.circle.fill", "Secure Input on")
+
+    private static func badgeImage(_ symbol: String, _ description: String) -> NSImage? {
         let size = NSImage.SymbolConfiguration(pointSize: 8, weight: .black)
         // Its own colours: left as a template it would take the menu bar's text colour.
         let colors = NSImage.SymbolConfiguration(paletteColors: [.black, .systemYellow])
+        return NSImage(systemSymbolName: symbol, accessibilityDescription: description)?.withSymbolConfiguration(size.applying(colors))
+    }
+
+    /// A small yellow sign at the lower right of the letter while Accessibility is missing or Secure
+    /// Input is on. It is a view of its own laid over the button, so it takes no room and the letter
+    /// stays where it is: set as the button's image, it moved the letter.
+    private lazy var warningBadge: NSImageView = {
         let badge = Badge()
-        badge.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: "Accessibility permission missing")?
-            .withSymbolConfiguration(size.applying(colors))
         badge.translatesAutoresizingMaskIntoConstraints = false
         if let button = statusItem.button {
             button.addSubview(badge)
@@ -67,6 +74,12 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         if !model.trusted {
             add("Open Accessibility Settings…", #selector(openAccessibilitySettings), to: menu)
+            menu.addItem(.separator())
+        } else if model.secureInput {
+            let holder = Diagnostics.secureInputHolder().flatMap { NSRunningApplication(processIdentifier: $0)?.localizedName }
+            // No action, so the items show greyed out: they explain, there is nothing to click.
+            menu.addItem(withTitle: "Paused: Secure Input Is On\(holder.map { " in \($0)" } ?? "")", action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: "Leave the password field to resume", action: nil, keyEquivalent: "")
             menu.addItem(.separator())
         }
         if let version = model.availableVersion {
