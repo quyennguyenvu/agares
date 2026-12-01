@@ -20,9 +20,23 @@ Vietnamese Telex typing for macOS, in any app, with **no underlined composing te
 
 **Nothing to confirm.** The built-in macOS Telex holds your word in an underlined box until you press Space. Agares never does: type `tieengs` and `tiếng` is already in the field, so a search starts on the first letter.
 
-**One hotkey, and it cannot fire by accident.** ⌃⇧Space (Control + Shift + Space) by default. It triggers only on that exact key press, never when a bigger chord such as ⌃⇧⌘4 happens to pass through it. Pick another preset or record your own in the panel, which also names the hotkey in words.
+**It works in the awkward places.** Spotlight, and a browser address bar with a suggestion highlighted, are where typing tools double or eat letters. Agares types cleanly in both, and in Finder search, editor search and the Terminal prompt.
+
+**Keys in any order.** A tone or mark key can come anywhere after its letter: `tieengs`, `tieesng` and `tiengse` all give `tiếng`. Every vowel group Vietnamese has is tested in every key order, in lower case and in capitals.
+
+**It knows what Vietnamese looks like.** Marks land only where they make a real Vietnamese syllable, so `class` and `css` come out untouched while Vietnamese is on, and place names such as `Krông` and `Đắk Lắk` still work.
+
+**One hotkey, and it cannot fire by accident.** ⌃⇧Space (Control + Shift + Space) by default. It triggers only on that exact key press, never when a bigger chord such as ⌃⇧⌘4 happens to pass through it. Pick ⌃⌥Z or a bare ⌃⌥ instead, or record your own in the panel, which also names the hotkey in words.
 
 **You always know which mode you are in.** `V` or `E` in the menu bar, an optional tick or pop sound on every switch, and a seal in the panel that glows while Vietnamese is on.
+
+**Each app can keep its own mode.** Vietnamese in your chat app, English in your editor: tick one box, switch once in each, and Agares brings that mode back whenever you return.
+
+**It stays out of the way.** A password manager's auto-type and a text expander's output pass through unconverted, shortcuts such as ⌘S reach the app as they are, and password fields are never touched.
+
+**It tells you when it cannot type, and why.** A small yellow sign on the menu bar letter means the Accessibility permission is missing, or a password field has locked the keyboard, and the menu says which. Grant the permission and Agares starts within two seconds, with no relaunch. If macOS ever switches its key hook off, Agares switches it back on by itself.
+
+**A problem report you can read before you send it.** One page shows what went wrong and what is true right now, and copies as plain text. It never holds a key, a letter or a word you typed.
 
 **Small and local.** About 2,000 lines of Swift with no third-party code. The only network request Agares ever makes asks GitHub for the latest release number, at most once a day and when you choose Check for Updates. Nothing about you or your typing is sent.
 
@@ -80,9 +94,10 @@ gh attestation verify Agares-<version>.dmg --repo quyennguyenvu/agares
 
 ## Using it
 
-- **Switch** between Vietnamese and English with the hotkey, the menu bar item, or the seal in the panel.
+- **Switch** between Vietnamese and English with the hotkey, the **Vietnamese** item in the menu bar menu, or the seal in the panel. The mode you leave it in is the mode it starts in next time.
+- **Choose the hotkey** in the panel: ⌃⇧Space, ⌃⌥Z, or ⌃⌥ pressed and released on their own. For anything else press **Record…** and then the shortcut you want: two or more modifier keys alone, or a key with Control, Option or Command. Esc or a click cancels.
 - **Let each app keep its own mode** by ticking **Remember Vietnamese or English for each app** in the panel. Coming back to an app then brings back the mode you last used there, without a sound. Agares never guesses: inside one app you still switch with the hotkey, and an app you have never switched in keeps whatever mode is on. It is off by default.
-- **Open the panel** from the menu bar item, or by opening Agares again from Launchpad or Spotlight. It holds the hotkey, two typing options, the per-app and sound switches, Launch at login and Check for Updates, plus a field to try your typing in.
+- **Open the panel** from the menu bar item, or by opening Agares again from Launchpad or Spotlight. It holds the hotkey, two typing options, the per-app and sound switches, Launch at login, Check for Updates and Diagnostics, plus a field to try your typing in.
 - **Agares lives in the menu bar.** Its Dock icon is there only while the panel is open.
 - **Closing the panel does not quit Agares**, and neither do ⌘Q or the Dock's Quit. To quit, click the menu bar item and choose **Quit Agares**.
 
@@ -100,24 +115,32 @@ gh attestation verify Agares-<version>.dmg --repo quyennguyenvu/agares
 
 Tone and mark keys can come anywhere after the letter they belong to: `laays`, `layas` and `lasya` all give `lấy`, and `tieengs`, `tieesng` and `tiengse` all give `tiếng`. Tones follow the traditional placement (`hòa`, `thủy`).
 
+- **One `w` is enough for `ươ`:** `nguowif` gives `người` and `dduowngf` gives `đường`.
+- **Capitals keep their marks**, with Shift or Caps Lock: `DDaij` gives `Đại` and `VIEEJT` gives `VIỆT`.
+- **Backspace takes off one letter**, and the tone moves to where it now belongs: `hoàn`, Backspace, gives `hòa`.
+
 ### Good to know
 
 - **English words while Vietnamese is on** can pick up marks: `test` becomes `tét`. Switch to English with the hotkey first. Words that cannot be Vietnamese, such as `class` or `css`, are left alone.
 - **Words that start with z, w, j or f**, such as `zô`, `jì` or `fải`, need **Allow z, w, j, f as consonants** ticked in the panel. It is off by default, because English words starting with those letters would then pick up marks too.
 - **Auto-type and text expanders** are left alone. Keys typed by another app, such as a password manager's auto-type, pass through unconverted whichever mode you are in, and they cannot trigger the hotkey. An on-screen keyboard types the same way, so if you use one, untick **Leave text typed by other apps alone** in the panel.
-- **Password fields** are never touched; macOS keeps keystrokes there away from every app.
+- **Shortcuts** such as ⌘S or ⌃C reach the app unchanged.
+- **Password fields** are never touched; macOS keeps keystrokes there away from every app. While one has the keyboard, a small yellow lock sits on the letter in the menu bar, and the hotkey waits until you leave the field.
+- **Place names from the highlands** work: `Kroong` gives `Krông` and `Ddawsk Lawsk` gives `Đắk Lắk`.
+- **The text is standard Unicode**, so it searches, sorts and pastes like any other Vietnamese text.
 - **Going back into a finished word** and typing a mark key starts a new word, so the mark does not reach the old letters. The one exception is the word you have just typed: press Backspace over the space after it and it takes marks again, so `tieeng`, Space, Backspace, `s` gives `tiếng`.
 - **A keyboard layout other than ABC or U.S.** is not supported.
 
 ### If something looks off
 
 - **A small yellow warning sign on the letter in the menu bar:** Agares does not have the Accessibility permission. Open the panel and press **Grant Accessibility…**. If Agares is already switched on there, macOS is holding a permission from an older build: press **Reset Permission** instead, then switch it on again.
+- **A small yellow lock on the letter that stays after you leave a password field:** an app is still holding the keyboard locked (macOS calls this Secure Input), so neither typing nor the hotkey reaches Agares. Click the menu bar item: the first line says so, and names the app when macOS knows it. Leave that app's password field, or quit it.
 - **Nothing happens after an update:** see [Updating](#updating).
 - **Letters doubled or garbled:** another Vietnamese typing tool is running at the same time.
 
 ### Reporting a problem
 
-Click the menu bar item and choose **Diagnostics…**. The panel shows what Agares noticed going wrong and what is true right now. To send it to someone, press **Copy** and paste the text into an [issue](https://github.com/quyennguyenvu/agares/issues). It holds three things:
+Click the menu bar item and choose **Diagnostics…**, or press the small pulse button in the panel's top corner. The panel shows what Agares noticed going wrong and what is true right now, with an amber dot beside anything that would explain typing that does not convert. To send it to someone, press **Copy** and paste the text into an [issue](https://github.com/quyennguyenvu/agares/issues). It holds three things:
 
 - **What went wrong since Agares started:** the key hook switched off by macOS, the permission withdrawn, an update check that failed, and the like.
 - **Your settings:** the hotkey and the checkboxes.
@@ -127,56 +150,4 @@ It never holds a key, a letter or a word you typed. It does name apps: the last 
 
 ## Developing
 
-You need macOS 13 or newer and a Swift 6 toolchain (the Command Line Tools are enough, no Xcode). Building the disk image also needs `create-dmg` (`brew install create-dmg`).
-
-```sh
-bash scripts/test.sh             # run the tests
-bash scripts/make-cert.sh        # once: create the local "Agares Dev" signing certificate
-bash scripts/bundle.sh install   # build, sign, copy to /Applications and launch
-python3 scripts/sync-plans.py    # list source printed in the plans that no longer matches the repo
-```
-
-Every diagnostics line also goes to the macOS unified log, so the history outlives a crash or a restart of the app:
-
-```sh
-/usr/bin/log show --predicate 'subsystem == "com.quyennguyenvu.agares"' --last 1d --style compact
-```
-
-Builds are signed with the self-signed "Agares Dev" certificate so the Accessibility permission survives every rebuild. Releases use that same certificate; a certificate you create yourself is a different signer, so your builds and the released ones do not share a permission.
-
-### Releasing
-
-```sh
-scripts/release.sh 0.2.0            # test, bump Resources/Info.plist, commit, tag, push
-scripts/release.sh 0.2.0 --dry-run  # show what it would do
-```
-
-Pushing the `v0.2.0` tag starts `.github/workflows/release.yml`, which re-runs the tests, builds a universal app, signs it with the "Agares Dev" certificate, packages `Agares-0.2.0.dmg`, attaches a provenance attestation and `SHA256SUMS.txt`, and publishes the GitHub release with `.github/release-body.md` on top of the generated notes. Tags are always `v` plus three numbers; the in-app update check ignores anything else.
-
-The workflow reads the certificate from two repository secrets, set once under **Settings → Secrets and variables → Actions**:
-
-| Secret | Value |
-| --- | --- |
-| `SIGNING_P12_BASE64` | The certificate and its private key, exported and base64-encoded (below) |
-| `SIGNING_P12_PASSWORD` | The passphrase you chose for that export |
-
-```sh
-# macOS asks for a passphrase to protect the file, then for your login password
-security export -k ~/Library/Keychains/login.keychain-db -t identities -f pkcs12 -o agares-dev.p12
-base64 -i agares-dev.p12 | pbcopy   # paste as SIGNING_P12_BASE64
-rm agares-dev.p12
-```
-
-That command exports every signing identity in the login keychain, so run it while "Agares Dev" is the only one. The workflow refuses to publish a build whose signer is not that exact certificate, because a different signer would cost every user their Accessibility permission. Whoever holds these secrets can sign an app that macOS treats as Agares, so keep them to this repository.
-
-### Layout
-
-| Path | What lives there |
-| --- | --- |
-| `Sources/AgaresEngine` | Pure logic with no imports: the Telex engine, the hotkey rules, version comparison |
-| `Sources/Agares` | The app: key hook, text replacement, menu bar item, panel, update check |
-| `Tests/AgaresEngineTests` | Unit tests for everything in the engine |
-| `scripts` | Test, certificate, bundle and release scripts, and the check that keeps the plans in step with the code |
-| `docs/superpowers` | Design specs and implementation plans |
-
-If `swift build` fails with `Invalid manifest` and `Undefined symbols … swiftLanguageVersions`, the Command Line Tools contain leftover files from an older Swift. Remove them with `sudo find /Library/Developer/CommandLineTools/usr/lib/swift/pm -name '*.private.swiftinterface' -delete`.
+Building from source, signing, releases and how Agares works inside: [docs/DEVELOPING.md](docs/DEVELOPING.md). Every feature, where it lives in the code and how it is checked: [docs/FEATURES.md](docs/FEATURES.md).
