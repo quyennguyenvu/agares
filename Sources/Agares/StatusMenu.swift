@@ -1,7 +1,7 @@
 import AppKit
 import CoreServices
 
-/// The warning badge. Clicks pass through it to the menu bar button underneath.
+/// A mark laid over the menu bar button: the warning badge, the update dot. Clicks pass through it to the button underneath.
 private final class Badge: NSImageView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
@@ -10,34 +10,31 @@ private final class Badge: NSImageView {
 final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = AppModel()
     private lazy var panel = Panel(model: model)
-    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    // At its natural length the button is as wide as the item, margins included, so the marks laid over it are
+    // inside it. Past the button's edge a mark shows on the focused display but is cut off on the others.
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var quitFromMenu = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
-        statusItem.button?.imagePosition = .imageLeading
         NSApp.mainMenu = Self.mainMenu()
 
         // Called by the model at the moment the state changes, so the letter switches without waiting for anything.
-        model.stateChanged = { [weak self] in self?.refreshTitle() }
+        model.stateChanged = { [weak self] in self?.refreshItem() }
         Diagnostics.start()
         model.start()
-        refreshTitle()
+        refreshItem()
         if !model.trusted { panel.show() }
     }
 
-    private func refreshTitle() {
+    private func refreshItem() {
         let image = model.vietnameseOn ? Self.vImage : Self.eImage
-        // The dot says a newer release is waiting.
-        let title = model.availableVersion == nil ? "" : " •"
         // This runs on every model change, so nothing is set that has not changed.
         if statusItem.button?.image !== image { statusItem.button?.image = image }
-        if statusItem.button?.title != title { statusItem.button?.title = title }
-        // Wider by the dot, so the square stays where it is.
-        let length = Self.plainWidth + (title.isEmpty ? 0 : dotWidth)
-        if statusItem.length != length { statusItem.length = length }
+        let latest = model.availableVersion == nil
+        if updateDot.isHidden != latest { updateDot.isHidden = latest }
         let badge = !model.trusted ? Self.accessibilityBadge : model.secureInput ? Self.secureInputBadge : nil
         if warningBadge.isHidden != (badge == nil) { warningBadge.isHidden = badge == nil }
         if let badge, warningBadge.image !== badge { warningBadge.image = badge }
@@ -52,19 +49,6 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // The badge's offset from the square's middle, just inside its lower right corner. Any lower and
     // the bottom of the badge is cut off on a 22pt menu bar.
     private static let badgeOffset = NSPoint(x: 7, y: 6)
-    // A fixed width with room for the badge: past the button's edge it shows on the focused display
-    // but is cut off on the others. 11 is the wider badge, the triangle.
-    private static let plainWidth = 2 * (badgeOffset.x + 11 / 2)
-
-    private lazy var dotWidth: CGFloat = {
-        guard let button = statusItem.button else { return 0 }
-        let shown = button.title
-        defer { button.title = shown }
-        button.title = ""
-        let bare = button.fittingSize.width
-        button.title = " •"
-        return ceil(button.fittingSize.width - bare)
-    }()
 
     private static let accessibilityBadge = badgeImage("exclamationmark.triangle.fill", "Accessibility permission missing")
     private static let secureInputBadge = badgeImage("lock.circle.fill", "Secure Input on")
@@ -76,22 +60,29 @@ final class StatusMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return NSImage(systemSymbolName: symbol, accessibilityDescription: description)?.withSymbolConfiguration(size.applying(colors))
     }
 
-    /// A small yellow sign at the lower right of the square while Accessibility is missing or Secure
-    /// Input is on. A view of its own laid over the button, so it takes no room and the square stays
-    /// where it is.
-    private lazy var warningBadge: NSImageView = {
-        let badge = Badge()
-        badge.translatesAutoresizingMaskIntoConstraints = false
+    /// A small yellow sign at the lower right of the square while Accessibility is missing or Secure Input is on.
+    private lazy var warningBadge = mark(nil, offset: Self.badgeOffset)
+
+    /// A dot in the square's colour, in the margin at its upper right, while a newer release is waiting.
+    private lazy var updateDot = mark(
+        NSImage(systemSymbolName: "circle.fill", accessibilityDescription: "Update available")?.withSymbolConfiguration(.init(pointSize: 4, weight: .regular)),
+        offset: NSPoint(x: 12.5, y: -6))
+
+    /// A view of its own laid over the button, placed from the button's middle, which is the square's. It takes no
+    /// room, so the square and the items beside this one stay where they are.
+    private func mark(_ image: NSImage?, offset: NSPoint) -> NSImageView {
+        let mark = Badge()
+        mark.image = image
+        mark.translatesAutoresizingMaskIntoConstraints = false
         if let button = statusItem.button {
-            button.addSubview(badge)
-            // The square sits centred in plainWidth whether or not the dot follows it.
+            button.addSubview(mark)
             NSLayoutConstraint.activate([
-                badge.centerXAnchor.constraint(equalTo: button.leadingAnchor, constant: Self.plainWidth / 2 + Self.badgeOffset.x),
-                badge.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: Self.badgeOffset.y),
+                mark.centerXAnchor.constraint(equalTo: button.centerXAnchor, constant: offset.x),
+                mark.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: offset.y),
             ])
         }
-        return badge
-    }()
+        return mark
+    }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()

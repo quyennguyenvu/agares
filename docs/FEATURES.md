@@ -51,9 +51,9 @@ A complete inventory of what Agares does, where each feature lives, and how it i
 
 ## The menu bar item
 
-- **`V` or `E` in a square**, changed at the moment the mode changes. Impl: `StatusMenu.refreshTitle`. Verified: Manual.
+- **`V` or `E` in a square**, changed at the moment the mode changes. The item has its natural width, the same for both letters. Impl: `StatusMenu.refreshItem`. Verified: Manual.
 - **A yellow warning triangle** on the square while Accessibility is missing, and **a yellow lock** while Secure Input is on. The badge is laid over the square, so the square does not move. Impl: `StatusMenu.warningBadge`. Verified: Manual.
-- **A dot beside the square** when a newer release is waiting. Impl: `StatusMenu.refreshTitle`. Verified: Manual.
+- **A dot at the upper right of the square** when a newer release is waiting. Like the badge it is laid over the item, in its margin, so the item keeps its width and the items beside it stay where they are. Impl: `StatusMenu.updateDot`. Verified: Manual.
 - **The menu**: Open Accessibility Settings… (while the permission is missing), or two greyed lines saying typing is paused by Secure Input and in which app; Version … Available… (when there is one); Vietnamese; Open Agares…; Check for Updates…; Diagnostics…; Quit Agares. Impl: `StatusMenu.menuNeedsUpdate`. Verified: Manual.
 
 ## The panel
