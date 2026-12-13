@@ -30,13 +30,30 @@ Vietnamese Telex typing for macOS, in any app, with **no underlined composing te
 
 **You always know which mode you are in.** `V` or `E` in the menu bar, an optional tick or pop sound on every switch, and a seal in the panel that glows while Vietnamese is on.
 
+<p align="center">
+  <img src="media/menubar.png" alt="The menu bar with Agares showing V while Vietnamese is on" width="160">
+</p>
+
 **Each app can keep its own mode.** Vietnamese in your chat app, English in your editor: tick one box, switch once in each, and Agares brings that mode back whenever you return.
+
+<p align="center">
+  <img src="media/remembered-apps.png" alt="Agares's Remembered apps page: each app with the mode Agares brings back there, V or E, and a Forget button" width="320">
+</p>
 
 **It stays out of the way.** A password manager's auto-type and a text expander's output pass through unconverted, shortcuts such as ⌘S reach the app as they are, and password fields are never touched.
 
 **It tells you when it cannot type, and why.** A small yellow sign on the menu bar letter means the Accessibility permission is missing, or a password field has locked the keyboard, and the menu says which. Grant the permission and Agares starts within two seconds, with no relaunch. If macOS ever switches its key hook off, Agares switches it back on by itself.
 
+<p align="center">
+  <img src="media/warning-icon.png" alt="Agares's menu bar letter with a small yellow warning sign" width="45">
+  <img src="media/warning-menu.png" alt="The Agares menu with Accessibility missing: its first item opens the Accessibility settings" width="300">
+</p>
+
 **A problem report you can read before you send it.** One page shows what went wrong and what is true right now, and copies as plain text. It never holds a key, a letter or a word you typed.
+
+<p align="center">
+  <img src="media/diagnostics.png" alt="Agares's Diagnostics page: the key hook, Secure Input, input source and other typing tools, then the log" width="320">
+</p>
 
 **Small and local.** About 2,000 lines of Swift with no third-party code. The only network request Agares ever makes asks GitHub for the latest release number, at most once a day and when you choose Check for Updates. Nothing about you or your typing is sent.
 
@@ -90,7 +107,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 
 - **Switch** between Vietnamese and English with the hotkey, the **Vietnamese** item in the menu bar menu, or the seal in the panel. The mode you leave it in is the mode it starts in next time.
 - **Choose the hotkey** in the panel: ⌃⇧Space, ⌃⌥Z, or ⌃⌥ pressed and released on their own. For anything else press **Record…** and then the shortcut you want: two or more modifier keys alone, or a key with Control, Option or Command. Esc or a click cancels.
-- **Let each app keep its own mode** by ticking **Remember Vietnamese or English for each app** in the panel. Coming back to an app then brings back the mode you last used there, without a sound. Agares never guesses: inside one app you still switch with the hotkey, and an app you have never switched in keeps whatever mode is on. It is off by default.
+- **Let each app keep its own mode** by ticking **Remember Vietnamese or English for each app** in the panel. Coming back to an app then brings back the mode you last used there, without a sound. Agares never guesses: inside one app you still switch with the hotkey, and an app you have never switched in keeps whatever mode is on. It is off by default. **Remembered apps…** under the box lists the apps and their modes, and forgets one or all of them.
 - **Open the panel** from the menu bar item, or by opening Agares again from Launchpad or Spotlight. It holds the hotkey, two typing options, the per-app and sound switches, Launch at login, Check for Updates and Diagnostics, plus a field to try your typing in.
 - **Agares lives in the menu bar.** Its Dock icon is there only while the panel is open.
 - **Closing the panel does not quit Agares**, and neither do ⌘Q or the Dock's Quit. To quit, click the menu bar item and choose **Quit Agares**.
