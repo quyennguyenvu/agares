@@ -114,6 +114,8 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 
 ### Telex in one table
 
+The panel shows these keys too: press **Telex keys…** under the try field.
+
 | Type | Get | | Type | Get |
 | --- | --- | --- | --- | --- |
 | `aa` | â | | `s` | sắc: á |
