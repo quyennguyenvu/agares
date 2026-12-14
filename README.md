@@ -87,7 +87,7 @@ Use only one Vietnamese typing tool at a time. If OpenKey, GoTiengViet or the ma
 
 ### Updating
 
-Agares tells you when a newer version exists. Once a day it asks GitHub for the latest release; if there is one, a dot appears beside `V` or `E` in the menu bar, the menu gains a **Version … Available…** item, and the panel shows a **Get …** button. Each opens the release page. Agares never downloads or installs anything itself.
+Agares tells you when a newer version exists. Once a day it asks GitHub for the latest release; if there is one, a dot appears beside `V` or `E` in the menu bar, the menu gains a **Version … Available…** item, and the panel shows a **Get …** button. Each opens [lemegeton.app/agares](https://lemegeton.app/agares/), where the download is. Agares never downloads or installs anything itself.
 
 <p align="center">
   <img src="media/panel-update.png" alt="The Agares panel when a newer version is available" width="320">
