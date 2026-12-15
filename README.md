@@ -55,7 +55,7 @@ Vietnamese Telex typing for macOS, in any app, with **no underlined composing te
   <img src="media/diagnostics.png" alt="Agares's Diagnostics page: the key hook, Secure Input, input source and other typing tools, then the log" width="320">
 </p>
 
-**Small and local.** About 2,000 lines of Swift with no third-party code. The only network request Agares ever makes asks GitHub for the latest release number, at most once a day and when you choose Check for Updates. Nothing about you or your typing is sent.
+**Small and local.** About 2,000 lines of Swift with no third-party code. On its own, Agares makes one network request: it asks GitHub for the latest release number, at most once a day and when you choose Check for Updates. It downloads an update only when you click to install one. Nothing about you or your typing is sent.
 
 In the Ars Goetia, Agares is the duke who "teaches all languages or tongues".
 
@@ -87,13 +87,15 @@ Use only one Vietnamese typing tool at a time. If OpenKey, GoTiengViet or the ma
 
 ### Updating
 
-Agares tells you when a newer version exists. Once a day it asks GitHub for the latest release; if there is one, a dot appears beside `V` or `E` in the menu bar, the menu gains a **Version … Available…** item, and the panel shows a **Get …** button. Each opens [lemegeton.app/agares](https://lemegeton.app/agares/), where the download is. Agares never downloads or installs anything itself.
+Agares tells you when a newer version exists. Once a day it asks GitHub for the latest release; if there is one, a dot appears beside `V` or `E` in the menu bar, the menu gains a **Version … Available…** item, and the panel shows a **Get …** button. Click either, and Agares downloads the release from GitHub while you keep working. A small window shows each step, with a bar for the download. When the new version is ready, the window offers **Install and Relaunch**: Agares restarts only when you click it, and **Later** leaves that for the menu or the panel. If you quit Agares first, the new version is installed anyway and opens the next time. Nothing is downloaded or installed until you click.
 
 <p align="center">
   <img src="media/panel-update.png" alt="The Agares panel when a newer version is available" width="320">
 </p>
 
-Replace the app in Applications with the newer version. Every release is signed with the same certificate, so the Accessibility permission carries over. If the menu bar shows a small yellow warning sign on the `V` or `E` after an update anyway, open the panel, press **Reset Permission**, and switch Agares on in the Settings page that opens.
+Before it replaces anything, Agares checks the download against the release's checksum, and checks that the new app is signed like the one you have. If an install fails, Agares keeps running, says why, and offers [lemegeton.app/agares](https://lemegeton.app/agares/), where you can install by hand. A copy you renamed, or one in a folder Agares cannot write to, opens that page instead of installing. Versions up to 0.8.1 only open that page: update those once by hand, by replacing the app in Applications with the newer version.
+
+Every release is signed with the same certificate, so the Accessibility permission carries over. If the menu bar shows a small yellow warning sign on the `V` or `E` after an update anyway, open the panel, press **Reset Permission**, and switch Agares on in the Settings page that opens.
 
 ### Checking the download is genuine (optional)
 
@@ -106,7 +108,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 ## Using it
 
 - **Switch** between Vietnamese and English with the hotkey, the **Vietnamese** item in the menu bar menu, or the seal in the panel. The mode you leave it in is the mode it starts in next time.
-- **Choose the hotkey** in the panel: ⌃⇧Space, ⌃⌥Z, or ⌃⌥ pressed and released on their own. For anything else press **Record…** and then the shortcut you want: two or more modifier keys alone, or a key with Control, Option or Command. Esc or a click cancels.
+- **Choose the hotkey** in the panel: ⌃⇧Space, ⌃⌥Z, or ⌃⌥ pressed and released on their own. For anything else press **Record…** and then the shortcut you want: two or more modifier keys alone, or a key with Control or Option. Esc or a click cancels.
 - **Let each app keep its own mode** by ticking **Remember Vietnamese or English for each app** in the panel. Coming back to an app then brings back the mode you last used there, without a sound. Agares never guesses: inside one app you still switch with the hotkey, and an app you have never switched in keeps whatever mode is on. It is off by default. **Remembered apps…** under the box lists the apps and their modes, and forgets one or all of them.
 - **Open the panel** from the menu bar item, or by opening Agares again from Launchpad or Spotlight. It holds the hotkey, two typing options, the per-app and sound switches, Launch at login, Check for Updates and Diagnostics, plus a field to try your typing in.
 - **Agares lives in the menu bar.** Its Dock icon is there only while the panel is open.
@@ -155,7 +157,7 @@ Tone and mark keys can come anywhere after the letter they belong to: `laays`, `
 
 Click the menu bar item and choose **Diagnostics…**, or press the small pulse button in the panel's top corner. The panel shows what Agares noticed going wrong and what is true right now, with an amber dot beside anything that would explain typing that does not convert. To send it to someone, press **Copy** and paste the text into an [issue](https://github.com/quyennguyenvu/agares/issues). It holds three things:
 
-- **What went wrong since Agares started:** the key hook switched off by macOS, the permission withdrawn, an update check that failed, and the like.
+- **What went wrong since Agares started:** the key hook switched off by macOS, the permission withdrawn, an update check or an install that failed, and the like.
 - **Your settings:** the hotkey and the checkboxes.
 - **What is true right now:** the keyboard input source, whether macOS Secure Input is on, other typing tools that are running, and the last app you were in.
 
