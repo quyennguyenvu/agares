@@ -28,7 +28,7 @@ Vietnamese Telex typing for macOS, in any app, with **no underlined composing te
 
 **One hotkey, and it cannot fire by accident.** ⌃⇧Space (Control + Shift + Space) by default. It triggers only on that exact key press, never when a bigger chord such as ⌃⇧⌘4 happens to pass through it. Pick ⌃⌥Z or a bare ⌃⌥ instead, or record your own in the panel, which also names the hotkey in words.
 
-**You always know which mode you are in.** `V` or `E` in the menu bar, an optional tick or pop sound on every switch, and a seal in the panel that glows while Vietnamese is on.
+**You always know which mode you are in.** `V` or `E` in the menu bar, the new mode shown in the middle of the screen when you switch with the hotkey, an optional tick or pop sound on every switch, and a seal in the panel that glows while Vietnamese is on.
 
 <p align="center">
   <img src="media/menubar.png" alt="The menu bar with Agares showing V while Vietnamese is on" width="160">
@@ -107,10 +107,10 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 
 ## Using it
 
-- **Switch** between Vietnamese and English with the hotkey, the **Vietnamese** item in the menu bar menu, or the seal in the panel. The mode you leave it in is the mode it starts in next time.
+- **Switch** between Vietnamese and English with the hotkey, the **Vietnamese** item in the menu bar menu, or the seal in the panel. The mode you leave it in is the mode it starts in next time. After the hotkey, the new mode shows in the middle of the screen until you let go of the keys; untick **Show the mode on screen when toggling** in the panel to turn that off.
 - **Choose the hotkey** in the panel: ⌃⇧Space, ⌃⌥Z, or ⌃⌥ pressed and released on their own. For anything else press **Record…** and then the shortcut you want: two or more modifier keys alone, or a key with Control or Option. Esc or a click cancels.
 - **Let each app keep its own mode** by ticking **Remember Vietnamese or English for each app** in the panel. Coming back to an app then brings back the mode you last used there, without a sound. Agares never guesses: inside one app you still switch with the hotkey, and an app you have never switched in keeps whatever mode is on. It is off by default. **Remembered apps…** under the box lists the apps and their modes, and forgets one or all of them.
-- **Open the panel** from the menu bar item, or by opening Agares again from Launchpad or Spotlight. It holds the hotkey, two typing options, the per-app and sound switches, Launch at login, Check for Updates and Diagnostics, plus a field to try your typing in.
+- **Open the panel** from the menu bar item, or by opening Agares again from Launchpad or Spotlight. It holds the hotkey, two typing options, the per-app, sound and on-screen mode switches, Launch at login, Check for Updates and Diagnostics, plus a field to try your typing in.
 - **Agares lives in the menu bar.** Its Dock icon is there only while the panel is open.
 - **Closing the panel does not quit Agares**, and neither do ⌘Q or the Dock's Quit. To quit, click the menu bar item and choose **Quit Agares**.
 
